@@ -27,7 +27,6 @@ public class ProtoBuffConvert
     /// <param name="proto"></param>
     public static void ToJson<T>(T proto)
     {
-        Debuger.Log(typeof(T).Name+ JsonConvert.SerializeObject(proto));
+        Debuger.Log(JsonConvert.SerializeObject(proto));
     }
-     
 }

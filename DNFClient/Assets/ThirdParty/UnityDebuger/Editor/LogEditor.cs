@@ -25,7 +25,7 @@ public class LogEditor
         GameObject reportObj = GameObject.Find("Reporter");
         if (reportObj==null)
         {
-            reportObj= GameObject.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ThirdParty/UnityDebuger/Unity-Logs-Viewer/Reporter.prefab"));
+            reportObj= GameObject.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Scripts/UnityDebuger/Unity-Logs-Viewer/Reporter.prefab"));
             reportObj.name = "Reporter";
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());

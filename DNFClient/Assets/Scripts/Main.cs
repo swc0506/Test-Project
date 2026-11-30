@@ -13,22 +13,22 @@ public class Main : MonoBehaviour
     {
         Application.targetFrameRate = 60;
         Debuger.InitLog();
-        //³õÊ¼»¯×ÊÔ´¹ÜÀí¿ò¼Ü
+        //åˆå§‹åŒ–èµ„æºç®¡ç†æ¡†æ¶
         ZMAsset.Instance.InitFrameWork();
         HotUpdateManager.Instance.HotAndUnPackAssets(BundleModuleEnum.Game,this);
-        //²»ÔÊĞíÏú»Ùµ±Ç°½Úµã
+        //ä¸å…è®¸é”€æ¯å½“å‰èŠ‚ç‚¹
         DontDestroyOnLoad(gameObject);
     }
     /// <summary>
-    /// ×ÊÔ´½âÑ¹Íê³ÉÖ®ºó»áµ÷ÓÃ£¬
+    /// èµ„æºè§£å‹å®Œæˆä¹‹åä¼šè°ƒç”¨ï¼Œ
     /// </summary>
     public async void StartGame()
     {
-        //³õÊ¼»¯UI¿ò¼Ü
+        //åˆå§‹åŒ–UIæ¡†æ¶
         UIModule.Instance.Initialize();
         WorldManager.CreateWorld<HallWorld>();
         await NetWorkManager.Instance.Initlization();
-        Debuger.LogYellow("¿ò¼Ü³õÊ¼»¯Íê³É...");
+        Debuger.LogYellow("æ¡†æ¶åˆå§‹åŒ–å®Œæˆ...");
     }
  
 
