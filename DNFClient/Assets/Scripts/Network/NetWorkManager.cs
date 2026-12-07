@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using System.ComponentModel;
 using UnityEngine;
@@ -24,48 +24,48 @@ public class NetWorkManager
     /// </summary>
     private Scene mScene;
     /// <summary>
-    /// ÍøÂç»á»°Socket
+    /// ç½‘ç»œä¼šè¯Socket
     /// </summary>
     private Session mSession;
 
 
     /// <summary>
-    /// Á¬½Ó³É¹¦»Øµ÷
+    /// è¿æ¥æˆåŠŸå›è°ƒ
     /// </summary>
     public Action OnConnectSuccess;
     /// <summary>
-    /// Á¬½ÓÊ§°Ü»Øµ÷
+    /// è¿æ¥å¤±è´¥å›è°ƒ
     /// </summary>
     public Action OnConnectFailure;
     /// <summary>
-    /// Á¬½Ó¶Ï¿ª
+    /// è¿æ¥æ–­å¼€
     /// </summary>
     public Action OnConnectDisConnect;
 
     /// <summary>
-    /// ĞÄÌø¼ä¸ô
+    /// å¿ƒè·³é—´éš”
     /// </summary>
     private int mHeartBaetInterval = 5000;
     /// <summary>
-    /// ³õÊ¼»¯ÍøÂç²ã
+    /// åˆå§‹åŒ–ç½‘ç»œå±‚
     /// </summary>
     public async FTask<Scene> Initlization()
     {
-        //Ô­Òò£ºÎÒÃÇÖ»Ê¹ÓÃFanstayÍøÂç²ã
+        //åŸå› ï¼šæˆ‘ä»¬åªä½¿ç”¨Fanstayç½‘ç»œå±‚
         return mScene = await Fantasy.Entry.Initialize(GetType().Assembly);
     }
 
     /// <summary>
-    /// Á¬½Ó·şÎñÆ÷
+    /// è¿æ¥æœåŠ¡å™¨
     /// </summary>
     /// <param name="romoteAddress"></param>
     /// <param name="networkProtocolType"></param>
     /// <returns></returns>
-    /// ÕâÀï±©Á¦½Ó¿ÚµÄÄ¿µÄÊÇÈ¥ÊÊÅä²»Í¬ÓÎÏ·µÄ×ö·¨£¬ÓĞĞ©ÓÎÏ·ÎªÁË±£Ö¤Á¬½ÓºÍÖØÁ¬µÄÎÈ¶¨ĞÔ£¬»áÉèÖÃ¶à¸ö·şÎñÆ÷µØÖ· Èç www.dnf1.com www.dnf2.com www.dnf3.com
-    /// ¿ÉÄÜºÍCDN½ÚµãÓĞ¹Ø£¬»áÌá¹©Ò»¸öÖ÷ÓòÃûºÍ¶à¸ö×ÓÓòÃû Ö÷µØÖ·²»Í¨µÄÊ±ºò£¬¿ÉÒÔ×Ô¶¯ÇĞ»»µ½×ÓµØÖ·½øĞĞÁ¬½Ó
-    /// ÓÅµã1£ºÄÜ¹»±£Ö¤Á¬½ÓµÄÎÈ¶¨ĞÔ£¬¼ÙÉèÒ»¸ö²»Í¨£¬»¹ÓĞÆäËûµÄiP½øĞĞÁ¬½Ó¡£
-    /// Á¬½Ó²»Í¨µÄÔ­Òò£ºÈçÓÃ»§ÍøÂçÎÊÌâ£¬¿ªÁËVPN CDN½ÚµãÎÊÌâ¡£
-    /// Í¨³£ÕâĞ©µØÖ·»áÓĞ·şÎñÏÂ·¢£¬»òÏò·şÎñ¶ËÀ­È¡¡£
+    /// è¿™é‡Œæš´åŠ›æ¥å£çš„ç›®çš„æ˜¯å»é€‚é…ä¸åŒæ¸¸æˆçš„åšæ³•ï¼Œæœ‰äº›æ¸¸æˆä¸ºäº†ä¿è¯è¿æ¥å’Œé‡è¿çš„ç¨³å®šæ€§ï¼Œä¼šè®¾ç½®å¤šä¸ªæœåŠ¡å™¨åœ°å€ å¦‚ www.dnf1.com www.dnf2.com www.dnf3.com
+    /// å¯èƒ½å’ŒCDNèŠ‚ç‚¹æœ‰å…³ï¼Œä¼šæä¾›ä¸€ä¸ªä¸»åŸŸåå’Œå¤šä¸ªå­åŸŸå ä¸»åœ°å€ä¸é€šçš„æ—¶å€™ï¼Œå¯ä»¥è‡ªåŠ¨åˆ‡æ¢åˆ°å­åœ°å€è¿›è¡Œè¿æ¥
+    /// ä¼˜ç‚¹1ï¼šèƒ½å¤Ÿä¿è¯è¿æ¥çš„ç¨³å®šæ€§ï¼Œå‡è®¾ä¸€ä¸ªä¸é€šï¼Œè¿˜æœ‰å…¶ä»–çš„iPè¿›è¡Œè¿æ¥ã€‚
+    /// è¿æ¥ä¸é€šçš„åŸå› ï¼šå¦‚ç”¨æˆ·ç½‘ç»œé—®é¢˜ï¼Œå¼€äº†VPN CDNèŠ‚ç‚¹é—®é¢˜ã€‚
+    /// é€šå¸¸è¿™äº›åœ°å€ä¼šæœ‰æœåŠ¡ä¸‹å‘ï¼Œæˆ–å‘æœåŠ¡ç«¯æ‹‰å–ã€‚
     public Session Connect(string romoteAddress, NetworkProtocolType networkProtocolType, Action onConnectComplete, Action onConnectFail, Action onConnectDisconnect, int connectOutTime = 5000)
     {
         mSession = mScene.Connect(romoteAddress, NetworkProtocolType.KCP, () => { ConnectSuccess(); onConnectComplete?.Invoke(); },
@@ -73,7 +73,7 @@ public class NetWorkManager
         return mSession;
     }
     /// <summary>
-    /// ·¢ËÍÒ»ÌõRPCÏûÏ¢µ½·şÎñ¶Ë£¬²¢µÈ´ıÏìÓ¦´¥·¢
+    /// å‘é€ä¸€æ¡RPCæ¶ˆæ¯åˆ°æœåŠ¡ç«¯ï¼Œå¹¶ç­‰å¾…å“åº”è§¦å‘
     /// </summary>
     /// <param name="request"></param>
     /// <param name="routeId"></param>
@@ -86,7 +86,7 @@ public class NetWorkManager
         return response;
     }
     /// <summary>
-    /// ·¢ËÍÏûÏ¢µ½·şÎñ¶Ë£¬²»ĞèÒªÏìÓ¦
+    /// å‘é€æ¶ˆæ¯åˆ°æœåŠ¡ç«¯ï¼Œä¸éœ€è¦å“åº”
     /// </summary>
     /// <param name="message"></param>
     /// <param name="rpcId"></param>
@@ -98,7 +98,7 @@ public class NetWorkManager
     }
 
     /// <summary>
-    /// ¶Ï¿ªÓë·şÎñÆ÷µÄÁ¬½Ó
+    /// æ–­å¼€ä¸æœåŠ¡å™¨çš„è¿æ¥
     /// </summary>
     public void DisConnect()
     {
@@ -107,46 +107,44 @@ public class NetWorkManager
         mSession?.Dispose();
     }
     /// <summary>
-    /// Á´½Ó·şÎñÆ÷³É¹¦
+    /// é“¾æ¥æœåŠ¡å™¨æˆåŠŸ
     /// </summary>
     private void ConnectSuccess()
     {
-        Debug.Log("Á´½Ó·şÎñÆ÷³É¹¦...");
+        Debug.Log("é“¾æ¥æœåŠ¡å™¨æˆåŠŸ...");
         OnConnectSuccess?.Invoke();
         mSession.AddComponent<SessionHeartbeatComponent>().Start(mHeartBaetInterval);
     }
     /// <summary>
-    /// Á´½Ó·şÎñÆ÷Ê§°Ü
+    /// é“¾æ¥æœåŠ¡å™¨å¤±è´¥
     /// </summary>
     private void ConnectFailure()
     {
-        Debug.Log("Á´½Ó·şÎñÆ÷Ê§°Ü...");
+        Debug.Log("é“¾æ¥æœåŠ¡å™¨å¤±è´¥...");
         OnConnectFailure?.Invoke();
     }
     /// <summary>
-    /// ·şÎñÆ÷Á´½ÓÖÕ¶Ë ÔÚ´¦ÓÚÁ´½Ó×´Ì¬ÖĞ£¬Socket¶ÏµôÁË»á´¥·¢Õâ¸ö½Ó¿Ú
+    /// æœåŠ¡å™¨é“¾æ¥ç»ˆç«¯ åœ¨å¤„äºé“¾æ¥çŠ¶æ€ä¸­ï¼ŒSocketæ–­æ‰äº†ä¼šè§¦å‘è¿™ä¸ªæ¥å£
     /// </summary>
     private void ConnectDisConnect()
     {
-        Debug.Log("·şÎñÆ÷Á´½ÓÖĞ¶Ï..");
+        Debug.Log("æœåŠ¡å™¨é“¾æ¥ä¸­æ–­..");
         OnConnectDisConnect?.Invoke();
     }
 
 
     /// <summary>
-    /// ÊÍ·ÅÍøÂç²ã
+    /// é‡Šæ”¾ç½‘ç»œå±‚
     /// </summary>
     public void OnRelease()
     {
-       
-    
         mSession?.Dispose();
         mScene?.Dispose();
         _instance = null;
     }
 }
 /// <summary>
-/// ÕâÀïÖ»ÊÇ¼àÌı·şÎñÍ¨ÖªµÄ°¸Àı£¬Õı³£µÄ¼àÌı²»Ó¦¸ÃĞ´µ½Õâ¡£
+/// è¿™é‡Œåªæ˜¯ç›‘å¬æœåŠ¡é€šçŸ¥çš„æ¡ˆä¾‹ï¼Œæ­£å¸¸çš„ç›‘å¬ä¸åº”è¯¥å†™åˆ°è¿™ã€‚
 /// </summary>
 public class G2CTestServerToClientMessageHandler : Message<G2C_TestSeverToClientMessage>
 {

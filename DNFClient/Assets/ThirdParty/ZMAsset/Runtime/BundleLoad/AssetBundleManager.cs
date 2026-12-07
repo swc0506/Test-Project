@@ -1,4 +1,4 @@
-﻿/*---------------------------------------------------------------------------------------------------------------------------------------------
+/*---------------------------------------------------------------------------------------------------------------------------------------------
 *
 * Title: ZMAssetFrameWork
 *
@@ -137,19 +137,66 @@ namespace ZM.AssetFrameWork
         {
             mAssetsBundleConfigName = bundleModule.ToString().ToLower() + "assetbundleconfig";
             mBundleConfigName = bundleModule.ToString().ToLower() + "bundleconfig" + BundleSettings.ABSUFFIX;
-            mBundleConfigPath = BundleSettings.Instance.GetHotAssetsPath(bundleModule) + mBundleConfigName;
-            //如果配置文件 存在，return true，如果不存，我们就直接从内嵌解压的资源中去加载。
-            //如果内嵌解压的文件中不存在，说明用户网络有问题
-            if (!File.Exists(mBundleConfigPath))
+            //配置文件查找顺序：热更目录 -> 解压目录 -> 内嵌目录
+            mBundleConfigPath = GetBundleFilePath(mBundleConfigName, bundleModule);
+            if (string.IsNullOrEmpty(mBundleConfigPath))
             {
-                mBundleConfigPath = BundleSettings.Instance.GetAssetsDecompressPath(bundleModule) + mBundleConfigName;
-                if (!File.Exists(mBundleConfigPath))
-                {
-                    return false;
-                }
+                return false;
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// 计算AssetBundle（或AssetBundle配置文件）的实际加载路径
+        /// 查找顺序：热更目录 -> 解压目录 -> 内嵌(StreamingAssets)目录
+        /// 说明：内嵌目录是必须的兜底。Editor 与 PC 平台的 StreamingAssets 就是真实目录，
+        /// 可以直接通过 LoadFromFile 加载，不需要（也不会）走解压流程；而 Android/iOS 的
+        /// 内嵌资源在安装包内，File.Exists 恒为 false，因此该兜底不会影响移动端逻辑。
+        /// </summary>
+        /// <param name="fileName">AssetBundle文件名</param>
+        /// <param name="bundleModule">AssetBundle所属的模块</param>
+        /// <returns>文件存在的完整路径，找到不到返回 null</returns>
+        private string GetBundleFilePath(string fileName, BundleModuleEnum bundleModule)
+        {
+            //1.优先从热更目录加载
+            string hotFilePath = BundleSettings.Instance.GetHotAssetsPath(bundleModule) + fileName;
+            HotAssetsModule module = ZMAsset.GetHotAssetsModule(bundleModule);
+            bool isHotPath = module == null
+                ? (File.Exists(hotFilePath) ? true : false)
+                : (module.HotAssetCount == 0
+                    ? (File.Exists(hotFilePath) ? true : false)
+                    : module.HotAssetsIsExists(fileName));
+            if (isHotPath)
+            {
+                return hotFilePath;
+            }
+
+            //2.从解压目录加载
+            string decompressFilePath = BundleSettings.Instance.GetAssetsDecompressPath(bundleModule) + fileName;
+            if (File.Exists(decompressFilePath))
+            {
+                return decompressFilePath;
+            }
+
+            //3.从内嵌目录加载
+            string builtinFilePath = BundleSettings.Instance.GetAssetsBuiltinBundlePath(bundleModule) + fileName;
+            if (File.Exists(builtinFilePath))
+            {
+                return builtinFilePath;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// 拼接所有可能的AssetBundle路径，仅用于错误日志，方便排查资源到底放在哪
+        /// </summary>
+        private string GetAllBundleFilePaths(string fileName, BundleModuleEnum bundleModule)
+        {
+            return "\r\n 热更目录:" + BundleSettings.Instance.GetHotAssetsPath(bundleModule) + fileName
+                + "\r\n 解压目录:" + BundleSettings.Instance.GetAssetsDecompressPath(bundleModule) + fileName
+                + "\r\n 内嵌目录:" + BundleSettings.Instance.GetAssetsBuiltinBundlePath(bundleModule) + fileName;
         }
 
         /// <summary>
@@ -209,7 +256,8 @@ namespace ZM.AssetFrameWork
                 }
                 else
                 {
-                    Debug.LogError("AssetBundleConfig Not find.  Load AssetBundle failed!");
+                    Debug.LogError("AssetBundleConfig Not find.  Load AssetBundle failed!"
+                        + GetAllBundleFilePaths(mBundleConfigName, bundleModule));
                 }
             }
             catch (System.Exception e)
@@ -294,19 +342,14 @@ namespace ZM.AssetFrameWork
             {
                 //从类对象池中取出一个AssetBundleCache
                 bundle = mBundleCachePool.Spawn();
-                //计算出AssetBundle加载路径
-                string hotFilePath = BundleSettings.Instance.GetHotAssetsPath(bundleModuleType) + bundleName;
-                //获取热更模块
-                HotAssetsModule module = ZMAsset.GetHotAssetsModule(bundleModuleType);
-                bool isHotPath = module == null
-                    ? (File.Exists(hotFilePath) ? true : false)
-                    : (module.HotAssetCount == 0
-                        ? (File.Exists(hotFilePath) ? true : false)
-                        : module.HotAssetsIsExists(bundleName));
-                //通过是否是热更路径 计算出AssetBundle加载的路径
-                string bundlePath = isHotPath
-                    ? hotFilePath
-                    : BundleSettings.Instance.GetAssetsDecompressPath(bundleModuleType) + bundleName;
+                //计算AssetBundle加载路径 热更目录 -> 解压目录 -> 内嵌目录
+                string bundlePath = GetBundleFilePath(bundleName, bundleModuleType);
+                if (string.IsNullOrEmpty(bundlePath))
+                {
+                    Debug.LogError("AssetBundle file Not find, Load AssetBundle failed! bundleName:" + bundleName
+                        + " Module:" + bundleModuleType + GetAllBundleFilePaths(bundleName, bundleModuleType));
+                    return null;
+                }
 
                 //判断AssetBUndle是否加密，如果加密了，则需要解密
                 if (BundleSettings.Instance.bundleEncrypt.isEncrypt)

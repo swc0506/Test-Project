@@ -1,4 +1,4 @@
-﻿/*---------------------------------------------------------------------------------------------------------------------------------------------
+/*---------------------------------------------------------------------------------------------------------------------------------------------
 *
 * Title: ZMAssetFrameWork
 *
@@ -84,14 +84,17 @@ public class BundleModuleConfig : OdinEditorWindow
         GUILayout.BeginArea(new Rect(0,510,600,200));
         if (GUILayout.Button("DeleteConfiguration",GUILayout.Height(47)))
         {
-            DeleteConfiguration();
+            //保存/删除会调用 AssetDatabase.SaveAssets、EditorUtility.DisplayDialog 等重操作，
+            //不能在当前 OnGUI 绘制里同步执行，否则会打断 GUILayout 布局栈，
+            //随后 GUILayout.EndArea() 会抛出 InvalidOperationException: Stack empty。
+            UnityEditor.EditorApplication.delayCall += DeleteConfiguration;
         }
         GUILayout.EndArea();
         //绘制保存当前配置的按钮
         GUILayout.BeginArea(new Rect(0, 555, 600, 200));
         if (GUILayout.Button("SaveConfiguration", GUILayout.Height(47)))
         {
-            SaveConfiguration();
+            UnityEditor.EditorApplication.delayCall += SaveConfiguration;
         }
         GUILayout.EndArea();
     }

@@ -1,4 +1,4 @@
-﻿/*---------------------------------------------------------------------------------------------------------------------------------------------
+/*---------------------------------------------------------------------------------------------------------------------------------------------
 *
 * Title: ZMAssetFrameWork
 *
@@ -48,18 +48,29 @@ public class BuildBundleWindow : BundleBehaviour
         for (int i = 0; i < buildButtonsNameArr.Length; i++)
         {
             GUIStyle style = UnityEditorUility.GetGUIStyle("PreButtonBlue");
+            if (style == null)
+            {
+                style = GUI.skin.button;
+            }
+            //复制一份样式再改，避免直接修改皮肤里的共享GUIStyle
+            style = new GUIStyle(style);
             style.fixedHeight = 55;
 
             if (GUILayout.Button(buildButtonsNameArr[i],style,GUILayout.Height(400)))
             {
+                //注意：打包和内嵌都会调用 AssetDatabase.Refresh、BuildPipeline.BuildAssetBundles、
+                //EditorUtility.DisplayDialog 等重操作，绝对不能在当前这次 OnGUI 绘制里面同步执行。
+                //这些操作会打断 GUILayout 的布局栈，等到下面执行 GUILayout.EndArea() 时就会抛出
+                //InvalidOperationException: Stack empty（即本次报错）。
+                //统一延迟到当前 GUI 事件结束之后再执行。
                 if (i==0)
                 {
                     //打包AssetBundle按钮事件
-                    BuildBundle();
+                    EditorApplication.delayCall += BuildBundle;
                 }
                 else
                 {
-                    CopyBundleToStreamingAssetsPath();
+                    EditorApplication.delayCall += CopyBundleToStreamingAssetsPath;
                 }
             }
         }
