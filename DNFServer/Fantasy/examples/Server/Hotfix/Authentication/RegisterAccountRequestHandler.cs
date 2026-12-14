@@ -28,7 +28,7 @@ namespace Hotfix
             //返回错误码
             response.ErrorCode = result;
             Log.Info($"注册账号完成 结果:{response.ErrorCode}");
-
+            RSAEncryptHelper.RSAKey(out string xmlKeys, out string xmlPublicKey);
             await FTask.CompletedTask;
         }
     }
